@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The project is still in **Beta**, so expect breaking changes in future releases.
 
+## [1.2.0] - 2026-12-14
+
+### Removed
+- Alpha absolute-lifetime NodeClaim TTL controller, including the `karpenter.k8s.upcloud/ttl-reset-at` annotation and `karpenter.k8s.upcloud/decommissioning` taint. Use Karpenter's built-in consolidation/expiration disruption instead.
+
+### Changed
+- Updated `github.com/UpCloudLtd/upcloud-go-api/v8` from 8.38.0 to 8.42.0 (#35)
+- Updated `github.com/go-openapi/swag/yamlutils` from 0.26.0 to 0.27.1 (#41)
+- Updated `go.opentelemetry.io/otel/trace` from 1.44.0 to 1.47.0 (#38)
+- Updated `actions/setup-go` from 7.0.0 to 7.1.0 (#40)
+- Updated `actions/upload-artifact` from 7.0.1 to 7.0.2 (#37)
+
 ## [1.1.0] - 2026-09-08
 
 ### Added

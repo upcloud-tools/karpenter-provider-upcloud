@@ -1,5 +1,13 @@
 # Helm chart changelog
 
+## [1.4.0] - 2026-12-14
+
+### Removed
+- **Breaking**: `config.nodeclaimTTL` value — the alpha NodeClaim TTL controller was removed from the app
+
+### Changed
+- Updated appVersion to v1.2.0
+
 ## [1.3.3] - 2026-09-08
 
 ### Changed
