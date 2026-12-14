@@ -69,7 +69,7 @@ jobs:
         run: make deploy-test
 
   e2e:
-    timeout-minutes: 10
+    timeout-minutes: 30
     needs: deploy
     runs-on: [self-hosted, linux, upcloud]
     container:
@@ -107,6 +107,8 @@ jobs:
           key: e2e-go-${{ hashFiles('go.sum') }}
           restore-keys: |
             e2e-go-
+          # Save even on failure/cancellation so a timed-out cold build still warms the cache for the next run.
+          save-always: true
 
       - name: Configure kubeconfig
         run: mkdir -p ~/.kube && echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > ~/.kube/config
