@@ -47,7 +47,13 @@ jobs:
         run: upctl kubernetes node-group scale ${{ secrets.UPCLOUD_KUBERNETES_CLUSTER_ID }} --name default --count 1
 
       - name: Wait for nodes to be Ready
-        run: kubectl wait --for=create --for=condition=Ready node --all --timeout=300s
+        run: |
+          # kubectl wait --for=create errors immediately when no nodes exist yet, so poll for the node object first, then wait for Ready.
+          for _ in $(seq 1 60); do
+            if [ -n "$(kubectl get nodes -o name 2>/dev/null)" ]; then break; fi
+            sleep 5
+          done
+          kubectl wait --for=condition=Ready node --all --timeout=300s
 
       - name: Create UpCloud token secret
         env:
