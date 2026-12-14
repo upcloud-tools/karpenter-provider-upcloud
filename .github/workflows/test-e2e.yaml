@@ -23,13 +23,6 @@ on:
         type: boolean
         description: Run tests on k8s 1.35
         default: true
-      nodeclaimttl-tests:
-        type: choice
-        description: Run node claim TTL tests
-        default: 'no'
-        options:
-          - 'yes'
-          - 'no'
       image_tag:
         type: string
         description: Image tag to test (default latest)
@@ -49,7 +42,6 @@ jobs:
     uses: ./.github/workflows/_reusable-e2e.yaml
     with:
       k8s_version: "1.31"
-      run_ttl: ${{ inputs.nodeclaimttl-tests == 'yes' }}
       image_tag: ${{ inputs.image_tag }}
     secrets:
       KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_1_31 }}
@@ -61,7 +53,6 @@ jobs:
     uses: ./.github/workflows/_reusable-e2e.yaml
     with:
       k8s_version: "1.32"
-      run_ttl: ${{ inputs.nodeclaimttl-tests == 'yes' }}
       image_tag: ${{ inputs.image_tag }}
     secrets:
       KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_1_32 }}
@@ -73,7 +64,6 @@ jobs:
     uses: ./.github/workflows/_reusable-e2e.yaml
     with:
       k8s_version: "1.33"
-      run_ttl: ${{ inputs.nodeclaimttl-tests == 'yes' }}
       image_tag: ${{ inputs.image_tag }}
     secrets:
       KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_1_33 }}
@@ -85,7 +75,6 @@ jobs:
     uses: ./.github/workflows/_reusable-e2e.yaml
     with:
       k8s_version: "1.34"
-      run_ttl: ${{ inputs.nodeclaimttl-tests == 'yes' }}
       image_tag: ${{ inputs.image_tag }}
     secrets:
       KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_1_34 }}
@@ -97,7 +86,6 @@ jobs:
     uses: ./.github/workflows/_reusable-e2e.yaml
     with:
       k8s_version: "1.35"
-      run_ttl: ${{ inputs.nodeclaimttl-tests == 'yes' }}
       # GPU tests run only on the latest k8s version; move this flag when adding a newer version.
       run_gpu: true
       image_tag: ${{ inputs.image_tag }}

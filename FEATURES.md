@@ -157,17 +157,3 @@ Karpenter's built-in `node.health` controller calls the provider's `RepairPolici
 - `Ready = Unknown` (kubelet stopped reporting) for longer than the toleration.
 
 The toleration defaults to **30 minutes** and is configurable via `UPCLOUD_REPAIR_TOLERATION` (any Go duration string, e.g. `15m`, `1h`). Node *termination* (a node with a deletion timestamp that won't go away) is handled separately by Karpenter's built-in `node.termination` controller, so it is not part of `RepairPolicies()`.
-
-### NodeClaim TTL (alpha)
-
-This provider ships an optional absolute-lifetime TTL controller for NodeClaims as an alternative to Karpenter's built-in consolidation, to make maximum and optimal use of UpCloud's hourly billing cycle. The controller is an **alpha** release. The core logic and unit tests are solid, but e2e coverage against live clusters still needs more testing.
-
-The controller is disabled by default. Enable it by setting `UPCLOUD_NODECLAIM_TTL` to a duration value (e.g. `50m`, `1h`) on the operator.
-
-When the TTL controller is active, set your NodePool's `disruption.consolidationPolicy` to `Never` to prevent Karpenter's built-in
-disruption from fighting with the TTL eviction.
-
-> [!NOTE]
-> **Alpha** — opt-in only. Help test it by running the e2e suite with
-> `UPCLOUD_E2E_PROVISION=1 go test -tags e2e ./test/e2e/ -run TestLiveNodeClaimTTL -v -timeout 20m`.
-> Bug reports and fixes are very welcome.

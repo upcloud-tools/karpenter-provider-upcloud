@@ -63,10 +63,6 @@ spec:
             - name: UPCLOUD_TEMPLATE_UUID
               value: {{ .Values.config.templateUUID }}
             {{- end }}
-            {{- if .Values.config.nodeclaimTTL.enabled }}
-            - name: UPCLOUD_NODECLAIM_TTL
-              value: {{ .Values.config.nodeclaimTTL.ttl | quote }}
-            {{- end }}
             - name: UPCLOUD_REPAIR_TOLERATION
               value: {{ .Values.config.repairToleration | quote }}
             {{- with .Values.extraEnv }}{{ tpl (toYaml .) $ | nindent 12 }}{{ end }}

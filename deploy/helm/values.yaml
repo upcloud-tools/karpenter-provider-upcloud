@@ -32,13 +32,6 @@ config:  # @schema additionalProperties: false
   # OS template UUID (defaults to UKS Debian 13).
   templateUUID: 01000000-0000-4000-8000-000160150100  # @schema type: string, pattern: ^01[0-9a-f]{6}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 
-  # Node claim TTL uses absolute TTL values to determine when to expire node claims. This plays better
-  # with UpCloud's hourly billing cycle, and makes sure node claims are cleaned up before the hour when other conditions are met.
-  # NOTE: Alpha feature, expect unstable behavior.
-  nodeclaimTTL:  # @schema additionalProperties: false
-    enabled: false
-    ttl: 50m  # @schema type: string
-
   # Repair toleration duration for unhealthy nodes.
   repairToleration: 30m  # @schema type: string
 

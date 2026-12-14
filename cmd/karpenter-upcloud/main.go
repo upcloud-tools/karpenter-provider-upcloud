@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"time"
 
 	"github.com/UpCloudLtd/upcloud-go-api/v8/upcloud/client"
 	"github.com/UpCloudLtd/upcloud-go-api/v8/upcloud/request"
@@ -15,7 +14,6 @@ import (
 	"github.com/upcloud-tools/karpenter-provider-upcloud/pkg/providers/instance"
 	"github.com/upcloud-tools/karpenter-provider-upcloud/pkg/providers/instancetypes"
 	"github.com/upcloud-tools/karpenter-provider-upcloud/pkg/controllers/nodeclass"
-	"github.com/upcloud-tools/karpenter-provider-upcloud/pkg/controllers/nodeclaimttl"
 	"github.com/upcloud-tools/karpenter-provider-upcloud/pkg/providers/userdata"
 	"sigs.k8s.io/karpenter/pkg/cloudprovider/overlay"
 	"sigs.k8s.io/karpenter/pkg/controllers"
@@ -110,21 +108,6 @@ func run(ctx context.Context, ctxOp context.Context, op *operator.Operator) erro
 	}
 	if err := ncController.SetupWithManager(op.Manager); err != nil {
 		return fmt.Errorf("setting up nodeclass controller: %w", err)
-	}
-
-	if v := os.Getenv("UPCLOUD_NODECLAIM_TTL"); v != "" {
-		d, err := time.ParseDuration(v)
-		if err != nil {
-			return fmt.Errorf("parsing UPCLOUD_NODECLAIM_TTL %q: %w", v, err)
-		}
-		ttlController := nodeclaimttl.Controller{
-			Client: op.GetClient(),
-			TTL:    d,
-		}
-		if err := ttlController.SetupWithManager(op.Manager); err != nil {
-			return fmt.Errorf("setting up nodeclaim TTL controller: %w", err)
-		}
-		op.GetLogger().Info("nodeclaim TTL controller enabled", "TTL", d)
 	}
 
 	op.WithControllers(ctxOp, controllerList...).Start(ctxOp)

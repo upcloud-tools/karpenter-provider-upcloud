@@ -18,7 +18,6 @@ import (
 	"github.com/stretchr/testify/require"
 	v1alpha2 "github.com/upcloud-tools/karpenter-provider-upcloud/apis/v1alpha2"
 	"github.com/upcloud-tools/karpenter-provider-upcloud/pkg/cloudprovider"
-	"github.com/upcloud-tools/karpenter-provider-upcloud/pkg/controllers/nodeclaimttl"
 	"github.com/upcloud-tools/karpenter-provider-upcloud/pkg/providers/instance"
 	"github.com/upcloud-tools/karpenter-provider-upcloud/pkg/providers/instancetypes"
 	"github.com/upcloud-tools/karpenter-provider-upcloud/pkg/providers/userdata"
@@ -37,7 +36,6 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	kclient "sigs.k8s.io/controller-runtime/pkg/client"
 	crzap "sigs.k8s.io/controller-runtime/pkg/log/zap"
-	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 	karpv1 "sigs.k8s.io/karpenter/pkg/apis/v1"
 	karpenterevents "sigs.k8s.io/karpenter/pkg/events"
 )
@@ -484,48 +482,6 @@ func (env *e2eTestEnv) runPod(t *testing.T, name, nodeName string) *corev1.Pod {
 		require.NoError(t, err, "timed out waiting for pod %s to become Running", name)
 	}
 	return pod
-}
-
-// patchTTLToExpire patches the TTL annotation on the NodeClaim to expire in the past, forcing a node replacement.
-func (env *e2eTestEnv) patchTTLToExpire(t *testing.T, ncName string) {
-	t.Helper()
-
-	nc := &karpv1.NodeClaim{}
-	require.NoError(t, env.kubeClient.Get(env.ctx, types.NamespacedName{Name: ncName}, nc), "fetching NodeClaim for TTL patch")
-
-	patch := kclient.MergeFrom(nc.DeepCopy())
-	if nc.Annotations == nil {
-		nc.Annotations = map[string]string{}
-	}
-	nc.Annotations[v1alpha2.NodeClaimTTLResetAnnotationKey] = time.Now().Add(-1 * time.Hour).Format(time.RFC3339)
-	require.NoError(t, env.kubeClient.Patch(env.ctx, nc, patch), "patching TTL annotation")
-	t.Logf("patched TTL annotation to 1h ago on NodeClaim %s", ncName)
-}
-
-// taintNode taints the node with the e2e-test.upcloud.com/no-schedule taint, preventing scheduling of pods.
-func (env *e2eTestEnv) taintNode(t *testing.T, nodeName string) {
-	t.Helper()
-	node := &corev1.Node{}
-	require.NoError(t, env.kubeClient.Get(env.ctx, types.NamespacedName{Name: nodeName}, node), "fetching node for taint")
-
-	patch := kclient.MergeFrom(node.DeepCopy())
-	node.Spec.Taints = append(node.Spec.Taints, corev1.Taint{
-		Key:    "e2e-test.upcloud.com/no-schedule",
-		Effect: corev1.TaintEffectNoSchedule,
-	})
-	require.NoError(t, env.kubeClient.Patch(env.ctx, node, patch), "tainting node")
-	t.Logf("added NoSchedule taint to node %s", nodeName)
-}
-
-// reconcileTTL reconciles the TTL of the NodeClaim, forcing a node replacement.
-func (env *e2eTestEnv) reconcileTTL(t *testing.T, ncName string) reconcile.Result {
-	t.Helper()
-	ctrl := &nodeclaimttl.Controller{Client: env.kubeClient, TTL: 10 * time.Minute}
-	result, err := ctrl.Reconcile(env.ctx, reconcile.Request{
-		NamespacedName: types.NamespacedName{Name: ncName},
-	})
-	require.NoError(t, err, "TTL controller Reconcile")
-	return result
 }
 
 // cleanupServers removes all UpCloud servers tagged with the run ID.

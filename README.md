@@ -25,7 +25,6 @@ This provider contains these features:
 - Node repair (replaces unhealthy or unjoined nodes)
 - Configurable node storage (CLOUDNATIVE, GPU)
 - Support for storage-bundled plans (STARTER, PREMIUM)
-- Absolute NodeClaim lifetime TTL (**alpha version - expect unstability**)
 
 For full feature details, see [FEATURES.md](FEATURES.md).
 
@@ -37,7 +36,6 @@ For full feature details, see [FEATURES.md](FEATURES.md).
 | `UPCLOUD_KUBERNETES_CLUSTER_ID` | UKS cluster UUID |
 | `UPCLOUD_TEMPLATE_UUID` | OS template UUID for node boot disk |
 | `UPCLOUD_REPAIR_TOLERATION` | How long a `NotReady`/`Unknown` node is tolerated before Karpenter recycles it |
-| `UPCLOUD_NODECLAIM_TTL` | Enable NodeClaim TTL controller by setting a duration. Defines the absolute lifetime for NodeClaims (e.g. `50m`, `1h`). Disabled by default. |
 
 > [!NOTE]
 > `UPCLOUD_TEMPLATE_UUID` and `UPCLOUD_REPAIR_TOLERATION` are considered required unless deploying via the [Helm chart](deploy/helm/), which provides their defaults.
@@ -65,7 +63,6 @@ Use a dedicated token or sub-account with the above permissions. `UPCLOUD_TOKEN`
 │   ├── cloudprovider/         ← core provider implementation
 │   │   └── helpers.go         ← bootstrap token + CA bundle
 │   ├── controllers/           ← Kubernetes controllers
-│   │   ├── nodeclaimttl/      ← alpha TTL controller
 │   │   └── nodeclass/         ← nodeclass reconciliation
 │   ├── events/                ← Kubernetes events emitted by the provider
 │   ├── providers/

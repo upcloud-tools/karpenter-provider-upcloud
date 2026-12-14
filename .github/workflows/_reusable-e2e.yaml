@@ -4,10 +4,6 @@ on:
       k8s_version:
         required: true
         type: string
-      run_ttl:
-        required: false
-        type: boolean
-        default: true
       run_gpu:
         required: false
         type: boolean
@@ -93,11 +89,6 @@ jobs:
             plans: STARTER-1xCPU-2GB,STARTER-2xCPU-2GB
             capacityType: on-demand
             enabled: true
-          - name: TTL on-demand
-            test: TestLiveNodeClaimTTL
-            plans: CLOUDNATIVE-1xCPU-4GB,CLOUDNATIVE-2xCPU-4GB
-            capacityType: on-demand
-            enabled: ${{ inputs.run_ttl }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

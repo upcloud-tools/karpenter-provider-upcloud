@@ -27,13 +27,6 @@
         },
         "clusterUUID": { "type": "string", "default": "", "anyOf": [{ "pattern": "^0d[0-9a-f]{6}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" }, { "maxLength": 0 }] },
         "templateUUID": { "type": "string", "default": "01000000-0000-4000-8000-000160150100", "pattern": "^01[0-9a-f]{6}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
-        "nodeclaimTTL": {
-          "type": "object",
-          "properties": {
-            "enabled": { "type": "boolean", "default": false },
-            "ttl": { "type": "string", "default": "50m" }
-          }
-        },
         "repairToleration": { "type": "string", "default": "30m" }
       }
     },
